@@ -70,18 +70,18 @@ class Vector
 #else
     Vector() {}                                 // leave all components uninitialized
 #endif
-    explicit Vector(const ValueType val);       // set all components to `val`
+    explicit constexpr Vector(const ValueType val); // set all components to `val`
 
     // Construct a vector from another vector of a different type.
     template <typename U>
-    explicit Vector(const Vector<U, N>& rhs);
+    explicit constexpr Vector(const Vector<U, N>& rhs);
 
     // Construct a vector from an array of N scalars.
-    static VectorType from_array(const ValueType* rhs);
+    static constexpr VectorType from_array(const ValueType* rhs);
 
     // Unchecked array subscripting.
-    ValueType& operator[](const size_t i);
-    const ValueType& operator[](const size_t i) const;
+    constexpr ValueType& operator[](const size_t i);
+    constexpr const ValueType& operator[](const size_t i) const;
 
   private:
     // Vector components.
@@ -257,14 +257,14 @@ class Vector<T, 2>
 #else
     Vector() {}                                 // leave all components uninitialized
 #endif
-    explicit Vector(const ValueType val);       // set all components to `val`
-    Vector(                                     // set individual components
+    explicit constexpr Vector(const ValueType val); // set all components to `val`
+    constexpr Vector(                           // set individual components
         const ValueType x,
         const ValueType y);
 
     // Construct a vector from another vector of a different type.
     template <typename U>
-    explicit Vector(const Vector<U, 2>& rhs);
+    explicit constexpr Vector(const Vector<U, 2>& rhs);
 
 #ifdef APPLESEED_ENABLE_IMATH_INTEROP
 
@@ -278,11 +278,11 @@ class Vector<T, 2>
 #endif
 
     // Construct a vector from an array of 2 scalars.
-    static VectorType from_array(const ValueType* rhs);
+    static constexpr VectorType from_array(const ValueType* rhs);
 
     // Unchecked array subscripting.
-    ValueType& operator[](const size_t i);
-    const ValueType& operator[](const size_t i) const;
+    constexpr ValueType& operator[](const size_t i);
+    constexpr const ValueType& operator[](const size_t i) const;
 };
 
 // Determinant of the 2D matrix whose first column is lhs and second column is rhs.
@@ -313,15 +313,15 @@ class Vector<T, 3>
 #else
     Vector() {}                                 // leave all components uninitialized
 #endif
-    explicit Vector(const ValueType val);       // set all components to `val`
-    Vector(                                     // set individual components
+    explicit constexpr Vector(const ValueType val); // set all components to `val`
+    constexpr Vector(                           // set individual components
         const ValueType x,
         const ValueType y,
         const ValueType z);
 
     // Construct a vector from another vector of a different type.
     template <typename U>
-    explicit Vector(const Vector<U, 3>& rhs);
+    explicit constexpr Vector(const Vector<U, 3>& rhs);
 
 #ifdef APPLESEED_ENABLE_IMATH_INTEROP
 
@@ -335,7 +335,7 @@ class Vector<T, 3>
 #endif
 
     // Construct a vector from an array of 3 scalars.
-    static VectorType from_array(const ValueType* rhs);
+    static constexpr VectorType from_array(const ValueType* rhs);
 
     // Build a unit vector from two angles.
     static VectorType make_unit_vector(
@@ -348,8 +348,8 @@ class Vector<T, 3>
         const ValueType sin_phi);               // sine of angle with X basis vector
 
     // Unchecked array subscripting.
-    ValueType& operator[](const size_t i);
-    const ValueType& operator[](const size_t i) const;
+    constexpr ValueType& operator[](const size_t i);
+    constexpr const ValueType& operator[](const size_t i) const;
 };
 
 // Cross product.
@@ -380,8 +380,8 @@ class Vector<T, 4>
 #else
     Vector() {}                                 // leave all components uninitialized
 #endif
-    explicit Vector(const ValueType val);       // set all components to `val`
-    Vector(                                     // set individual components
+    explicit constexpr Vector(const ValueType val); // set all components to `val`
+    constexpr Vector(                           // set individual components
         const ValueType x,
         const ValueType y,
         const ValueType z,
@@ -389,14 +389,14 @@ class Vector<T, 4>
 
     // Construct a vector from another vector of a different type.
     template <typename U>
-    explicit Vector(const Vector<U, 4>& rhs);
+    explicit constexpr Vector(const Vector<U, 4>& rhs);
 
     // Construct a vector from an array of 4 scalars.
-    static VectorType from_array(const ValueType* rhs);
+    static constexpr VectorType from_array(const ValueType* rhs);
 
     // Unchecked array subscripting.
-    ValueType& operator[](const size_t i);
-    const ValueType& operator[](const size_t i) const;
+    constexpr ValueType& operator[](const size_t i);
+    constexpr const ValueType& operator[](const size_t i) const;
 };
 
 
@@ -454,7 +454,8 @@ struct ImathVecEquivalent<T, 3>
 //
 
 template <typename T, size_t N>
-inline Vector<T, N>::Vector(const ValueType val)
+inline constexpr Vector<T, N>::Vector(const ValueType val)
+  : m_comp{}
 {
     for (size_t i = 0; i < N; ++i)
         m_comp[i] = val;
@@ -462,18 +463,19 @@ inline Vector<T, N>::Vector(const ValueType val)
 
 template <typename T, size_t N>
 template <typename U>
-inline Vector<T, N>::Vector(const Vector<U, N>& rhs)
+inline constexpr Vector<T, N>::Vector(const Vector<U, N>& rhs)
+  : m_comp{}
 {
     for (size_t i = 0; i < N; ++i)
         m_comp[i] = static_cast<ValueType>(rhs[i]);
 }
 
 template <typename T, size_t N>
-inline Vector<T, N> Vector<T, N>::from_array(const ValueType* rhs)
+inline constexpr Vector<T, N> Vector<T, N>::from_array(const ValueType* rhs)
 {
     assert(rhs);
 
-    Vector<T, N> result;
+    Vector<T, N> result(ValueType{});
 
     for (size_t i = 0; i < N; ++i)
         result.m_comp[i] = rhs[i];
@@ -482,14 +484,14 @@ inline Vector<T, N> Vector<T, N>::from_array(const ValueType* rhs)
 }
 
 template <typename T, size_t N>
-inline T& Vector<T, N>::operator[](const size_t i)
+inline constexpr T& Vector<T, N>::operator[](const size_t i)
 {
     assert(i < Dimension);
     return m_comp[i];
 }
 
 template <typename T, size_t N>
-inline const T& Vector<T, N>::operator[](const size_t i) const
+inline constexpr const T& Vector<T, N>::operator[](const size_t i) const
 {
     assert(i < Dimension);
     return m_comp[i];
@@ -1056,14 +1058,14 @@ inline Vector<T, N> component_wise_max(const Vector<T, N>& lhs, const Vector<T, 
 //
 
 template <typename T>
-inline Vector<T, 2>::Vector(const ValueType val)
+inline constexpr Vector<T, 2>::Vector(const ValueType val)
   : x(val)
   , y(val)
 {
 }
 
 template <typename T>
-inline Vector<T, 2>::Vector(
+inline constexpr Vector<T, 2>::Vector(
     const ValueType x_,
     const ValueType y_)
   : x(x_)
@@ -1073,7 +1075,7 @@ inline Vector<T, 2>::Vector(
 
 template <typename T>
 template <typename U>
-inline Vector<T, 2>::Vector(const Vector<U, 2>& rhs)
+inline constexpr Vector<T, 2>::Vector(const Vector<U, 2>& rhs)
   : x(static_cast<ValueType>(rhs.x))
   , y(static_cast<ValueType>(rhs.y))
 {
@@ -1103,24 +1105,25 @@ inline Vector<T, 2>::operator const Imath::Vec2<T>&() const
 #endif
 
 template <typename T>
-inline Vector<T, 2> Vector<T, 2>::from_array(const ValueType* rhs)
+inline constexpr Vector<T, 2> Vector<T, 2>::from_array(const ValueType* rhs)
 {
     assert(rhs);
     return Vector(rhs[0], rhs[1]);
 }
 
 template <typename T>
-inline T& Vector<T, 2>::operator[](const size_t i)
+inline constexpr T& Vector<T, 2>::operator[](const size_t i)
 {
     assert(i < Dimension);
-    return (&x)[i];
+    // Index the named members directly so this also works in constant expressions.
+    return i == 0 ? x : y;
 }
 
 template <typename T>
-inline const T& Vector<T, 2>::operator[](const size_t i) const
+inline constexpr const T& Vector<T, 2>::operator[](const size_t i) const
 {
     assert(i < Dimension);
-    return (&x)[i];
+    return i == 0 ? x : y;
 }
 
 template <typename T>
@@ -1135,7 +1138,7 @@ inline T det(const Vector<T, 2>& lhs, const Vector<T, 2>& rhs)
 //
 
 template <typename T>
-inline Vector<T, 3>::Vector(const ValueType val)
+inline constexpr Vector<T, 3>::Vector(const ValueType val)
   : x(val)
   , y(val)
   , z(val)
@@ -1143,7 +1146,7 @@ inline Vector<T, 3>::Vector(const ValueType val)
 }
 
 template <typename T>
-inline Vector<T, 3>::Vector(
+inline constexpr Vector<T, 3>::Vector(
     const ValueType x_,
     const ValueType y_,
     const ValueType z_)
@@ -1155,7 +1158,7 @@ inline Vector<T, 3>::Vector(
 
 template <typename T>
 template <typename U>
-inline Vector<T, 3>::Vector(const Vector<U, 3>& rhs)
+inline constexpr Vector<T, 3>::Vector(const Vector<U, 3>& rhs)
   : x(static_cast<ValueType>(rhs.x))
   , y(static_cast<ValueType>(rhs.y))
   , z(static_cast<ValueType>(rhs.z))
@@ -1187,7 +1190,7 @@ inline Vector<T, 3>::operator const Imath::Vec3<T>&() const
 #endif
 
 template <typename T>
-inline Vector<T, 3> Vector<T, 3>::from_array(const ValueType* rhs)
+inline constexpr Vector<T, 3> Vector<T, 3>::from_array(const ValueType* rhs)
 {
     assert(rhs);
     return Vector(rhs[0], rhs[1], rhs[2]);
@@ -1222,17 +1225,17 @@ inline Vector<T, 3> Vector<T, 3>::make_unit_vector(
 }
 
 template <typename T>
-inline T& Vector<T, 3>::operator[](const size_t i)
+inline constexpr T& Vector<T, 3>::operator[](const size_t i)
 {
     assert(i < Dimension);
-    return (&x)[i];
+    return i == 0 ? x : i == 1 ? y : z;
 }
 
 template <typename T>
-inline const T& Vector<T, 3>::operator[](const size_t i) const
+inline constexpr const T& Vector<T, 3>::operator[](const size_t i) const
 {
     assert(i < Dimension);
-    return (&x)[i];
+    return i == 0 ? x : i == 1 ? y : z;
 }
 
 template <typename T>
@@ -1251,7 +1254,7 @@ inline Vector<T, 3> cross(const Vector<T, 3>& lhs, const Vector<T, 3>& rhs)
 //
 
 template <typename T>
-inline Vector<T, 4>::Vector(const ValueType val)
+inline constexpr Vector<T, 4>::Vector(const ValueType val)
   : x(val)
   , y(val)
   , z(val)
@@ -1260,7 +1263,7 @@ inline Vector<T, 4>::Vector(const ValueType val)
 }
 
 template <typename T>
-inline Vector<T, 4>::Vector(
+inline constexpr Vector<T, 4>::Vector(
     const ValueType x_,
     const ValueType y_,
     const ValueType z_,
@@ -1274,7 +1277,7 @@ inline Vector<T, 4>::Vector(
 
 template <typename T>
 template <typename U>
-inline Vector<T, 4>::Vector(const Vector<U, 4>& rhs)
+inline constexpr Vector<T, 4>::Vector(const Vector<U, 4>& rhs)
   : x(static_cast<ValueType>(rhs.x))
   , y(static_cast<ValueType>(rhs.y))
   , z(static_cast<ValueType>(rhs.z))
@@ -1283,24 +1286,24 @@ inline Vector<T, 4>::Vector(const Vector<U, 4>& rhs)
 }
 
 template <typename T>
-inline Vector<T, 4> Vector<T, 4>::from_array(const ValueType* rhs)
+inline constexpr Vector<T, 4> Vector<T, 4>::from_array(const ValueType* rhs)
 {
     assert(rhs);
     return Vector(rhs[0], rhs[1], rhs[2], rhs[3]);
 }
 
 template <typename T>
-inline T& Vector<T, 4>::operator[](const size_t i)
+inline constexpr T& Vector<T, 4>::operator[](const size_t i)
 {
     assert(i < Dimension);
-    return (&x)[i];
+    return i == 0 ? x : i == 1 ? y : i == 2 ? z : w;
 }
 
 template <typename T>
-inline const T& Vector<T, 4>::operator[](const size_t i) const
+inline constexpr const T& Vector<T, 4>::operator[](const size_t i) const
 {
     assert(i < Dimension);
-    return (&x)[i];
+    return i == 0 ? x : i == 1 ? y : i == 2 ? z : w;
 }
 
 }   // namespace foundation

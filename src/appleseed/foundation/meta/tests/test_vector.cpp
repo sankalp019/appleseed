@@ -49,6 +49,51 @@ TEST_SUITE(Foundation_Math_Vector)
     typedef Vector<float, 5> Vector5f;
     typedef Vector<double, 5> Vector5d;
 
+    TEST_CASE(CompileTimeConstructionAndSubscript)
+    {
+        constexpr Vector2i a(2, 3);
+        constexpr Vector3d b(1.0, 2.0, 3.0);
+        constexpr Vector4f c(1.0f, 2.0f, 3.0f, 4.0f);
+        constexpr Vector<int, 5> d(7);
+        static_assert(a[0] == 2 && a[1] == 3, "2D components");
+        static_assert(b[0] == 1.0 && b[2] == 3.0, "3D components");
+        static_assert(c[0] == 1.0f && c[3] == 4.0f, "4D components");
+        static_assert(d[0] == 7 && d[4] == 7, "generic components");
+
+        constexpr int Values[] = { 1, 2, 3, 4, 5 };
+        constexpr auto e = Vector2i::from_array(Values);
+        constexpr auto f = Vector3i::from_array(Values);
+        constexpr auto g = Vector4i::from_array(Values);
+        constexpr auto h = Vector<int, 5>::from_array(Values);
+        constexpr Vector4d i(g);
+        constexpr Vector<double, 5> j(h);
+        static_assert(e[1] == 2 && f[2] == 3 && g[3] == 4 && h[4] == 5, "array construction");
+        static_assert(i[3] == 4.0 && j[4] == 5.0, "conversion");
+
+        constexpr auto UpdateComponents = []()
+        {
+            Vector2i v2(0);
+            Vector3i v3(0);
+            Vector4i v4(0);
+            Vector<int, 5> v5(0);
+            v2[1] = 2;
+            v3[2] = 3;
+            v4[3] = 4;
+            v5[4] = 5;
+            return v2.y == 2 && v3.z == 3 && v4.w == 4 && v5[4] == 5;
+        };
+        static_assert(UpdateComponents(), "mutable indexing");
+
+        // Keep runtime access to the named components working with a variable index.
+        Vector4i runtime(1, 2, 3, 4);
+        for (size_t index = 0; index < 4; ++index)
+            runtime[index] *= 2;
+        EXPECT_EQ(2, runtime.x);
+        EXPECT_EQ(4, runtime.y);
+        EXPECT_EQ(6, runtime.z);
+        EXPECT_EQ(8, runtime.w);
+    }
+
     TEST_CASE(ConstructVectorWithSingleValue)
     {
         const Vector5d v(7.0);
